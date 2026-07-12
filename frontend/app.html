@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeMatch AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0F1A;
+    --panel:#121826;
+    --panel-2:#0E1420;
+    --line:rgba(231,233,238,0.09);
+    --line-strong:rgba(231,233,238,0.16);
+    --text:#E7E9EE;
+    --text-dim:#8C96AC;
+    --amber:#F2B705;
+    --amber-dim:rgba(242,183,5,0.14);
+    --teal:#3FD6B4;
+    --teal-dim:rgba(63,214,180,0.14);
+    --coral:#FF7A6E;
+    --coral-dim:rgba(255,122,110,0.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  HTML,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(242,183,5,0.07), transparent 60%),
+      radial-gradient(ellipse 800px 600px at 100% 10%, rgba(63,214,180,0.06), transparent 55%),
+      var(--ink);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .display{font-family:'Space Grotesk',sans-serif;}
+  a{color:inherit;}
+  ::selection{background:var(--amber-dim);}
+  :focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+
+  /* ---------- layout shell ---------- */
+  .shell{max-width:1120px;margin:0 auto;padding:0 28px;}
+  header.nav{
+    position:sticky; top:0; z-index:40;
+    background:rgba(11,15,26,0.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{max-width:1120px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;}
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;letter-spacing:-0.01em;cursor:pointer;user-select:none;}
+  .brand-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--amber),var(--teal));display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .brand-mark svg{width:16px;height:16px;}
+  .nav-links{display:flex;align-items:center;gap:28px;}
+  .nav-links button.link{background:none;border:none;color:var(--text-dim);font-size:14px;cursor:pointer;font-family:'Inter';padding:6px 0;}
+  .nav-links button.link:hover{color:var(--text);}
+  .btn{
+    font-family:'Inter'; font-weight:600; font-size:14px; cursor:pointer;
+    border-radius:9px; border:1px solid transparent; padding:10px 18px;
+    transition:transform .15s ease, opacity .15s ease, background .15s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--amber); color:#1A1300;}
+  .btn-primary:hover{opacity:.9;}
+  .btn-primary:disabled{background:var(--line-strong);color:var(--text-dim);cursor:not-allowed;}
+  .btn-primary:disabled:hover{opacity:1;}
+  .btn-ghost{background:transparent;border-color:var(--line-strong);color:var(--text);}
+  .btn-ghost:hover{border-color:var(--amber);}
+  .btn-sm{padding:7px 13px;font-size:13px;}
+
+  section.page{display:none;}
+  section.page.active{display:block;}
+
+  /* ---------- landing ---------- */
+  .hero{padding:88px 0 64px;display:grid;grid-template-columns:1.05fr 0.95fr;gap:56px;align-items:center;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--teal);
+    background:var(--teal-dim); border:1px solid rgba(63,214,180,0.28);
+    padding:6px 12px;border-radius:100px;letter-spacing:.03em;margin-bottom:22px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);}
+  h1.headline{font-family:'Space Grotesk',sans-serif;font-size:52px;line-height:1.06;letter-spacing:-0.02em;margin:0 0 20px;font-weight:600;}
+  h1.headline .accent{color:var(--amber);}
+  p.sub{font-size:17px;line-height:1.6;color:var(--text-dim);max-width:480px;margin:0 0 32px;}
+  .hero-actions{display:flex;align-items:center;gap:18px;}
+  .hero-actions .btn{padding:13px 24px;font-size:15px;}
+  .hint{font-size:13px;color:var(--text-dim);}
+
+  /* signature scan visual */
+  .scan-wrap{position:relative;height:380px;display:flex;align-items:center;justify-content:center;}
+  .doc{
+    position:absolute; width:190px; height:250px; border-radius:10px;
+    background:var(--panel); border:1px solid var(--line-strong);
+    padding:18px; box-shadow:0 20px 60px -20px rgba(0,0,0,.6);
+  }
+  .doc-resume{transform:translate(-58px,-14px) rotate(-6deg);}
+  .doc-jd{transform:translate(58px,14px) rotate(6deg);}
+  .doc-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:.06em;margin-bottom:12px;}
+  .doc-line{height:6px;border-radius:3px;background:var(--line-strong);margin-bottom:8px;}
+  .doc-line.short{width:60%;}
+  .scan-beam{
+    position:absolute; left:50%; top:0; width:220px; height:2px; margin-left:-110px;
+    background:linear-gradient(90deg, transparent, var(--amber), transparent);
+    box-shadow:0 0 20px 2px rgba(242,183,5,0.6);
+    animation:scanmove 2.6s ease-in-out infinite;
+  }
+  @keyframes scanmove{
+    0%,100%{top:70px; opacity:.2;}
+    50%{top:300px; opacity:1;}
+  }
+  .match-badge{
+    position:absolute; bottom:6px; left:50%; transform:translateX(-50%);
+    background:var(--panel-2); border:1px solid var(--line-strong); border-radius:100px;
+    padding:10px 20px; display:flex; align-items:center; gap:10px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .match-badge .num{font-size:20px;font-weight:700;color:var(--amber);}
+  .match-badge .lbl{font-size:11px;color:var(--text-dim);}
+
+  .how{padding:20px 0 96px;border-top:1px solid var(--line);}
+  .how-title{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);letter-spacing:.08em;margin:44px 0 26px;}
+  .how-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;}
+  .step-num{font-family:'JetBrains Mono',monospace;color:var(--amber);font-size:13px;margin-bottom:14px;}
+  .step h3{font-family:'Space Grotesk';font-size:17px;margin:0 0 8px;font-weight:600;}
+  .step p{font-size:13.5px;color:var(--text-dim);line-height:1.55;margin:0;}
+
+  /* ---------- evaluate page ---------- */
+  .eval-header{padding:52px 0 8px;}
+  .eval-header h2{font-family:'Space Grotesk';font-size:32px;margin:0 0 8px;font-weight:600;letter-spacing:-0.01em;}
+  .eval-header p{color:var(--text-dim);font-size:15px;margin:0;}
+  .eval-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:36px 0 90px;}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;}
+  .panel-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:.07em;margin-bottom:16px;display:flex;justify-content:space-between;}
+  .dropzone{
+    border:1.5px dashed var(--line-strong); border-radius:11px; padding:34px 20px;
+    text-align:center; cursor:pointer; transition:border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.drag{border-color:var(--amber); background:var(--amber-dim);}
+  .dropzone svg{width:30px;height:30px;color:var(--text-dim);margin-bottom:12px;}
+  .dropzone .dz-title{font-size:14.5px;font-weight:600;margin-bottom:5px;}
+  .dropzone .dz-sub{font-size:12.5px;color:var(--text-dim);}
+  .file-chip{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--teal-dim); border:1px solid rgba(63,214,180,0.3); border-radius:10px;
+    padding:13px 16px; font-size:13.5px;
+  }
+  .file-chip .fname{display:flex;align-items:center;gap:10px;color:var(--teal);font-weight:600;}
+  .file-chip button{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:13px;}
+  .file-chip button:hover{color:var(--coral);}
+  textarea{
+    width:100%; min-height:230px; background:var(--panel-2); border:1px solid var(--line);
+    border-radius:10px; color:var(--text); font-family:'Inter'; font-size:14px; line-height:1.6;
+    padding:16px; resize:vertical;
+  }
+  textarea:focus{border-color:var(--amber); outline:none;}
+  textarea::placeholder{color:var(--text-dim);}
+  .char-count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);text-align:right;margin-top:8px;}
+  .err-msg{display:flex;align-items:center;gap:8px;color:var(--coral);font-size:13px;margin-top:12px;background:var(--coral-dim);border:1px solid rgba(255,122,110,0.3);padding:10px 13px;border-radius:8px;}
+  .eval-cta{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px;}
+
+  /* ---------- processing page ---------- */
+  .processing{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;}
+  .spinner{
+    width:64px;height:64px;border-radius:50%;
+    border:3px solid var(--line); border-top-color:var(--amber);
+    animation:spin 0.9s linear infinite; margin-bottom:32px;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  #proc-message{font-family:'Space Grotesk';font-size:20px;font-weight:600;margin-bottom:10px;min-height:28px;}
+  .proc-note{color:var(--text-dim);font-size:13.5px;margin-bottom:30px;}
+  .proc-bar{width:320px;max-width:80vw;height:5px;background:var(--panel);border-radius:100px;overflow:hidden;border:1px solid var(--line);}
+  .proc-bar-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));width:0%;transition:width .5s ease;}
+
+  /* ---------- results page ---------- */
+  .res-header{padding:48px 0 8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+  .res-header h2{font-family:'Space Grotesk';font-size:30px;margin:0;font-weight:600;}
+  .verdict-tag{font-family:'JetBrains Mono',monospace;font-size:12px;padding:7px 14px;border-radius:100px;font-weight:600;letter-spacing:.03em;}
+  .v-strong{background:var(--teal-dim);color:var(--teal);border:1px solid rgba(63,214,180,.35);}
+  .v-good{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(242,183,5,.35);}
+  .v-moderate{background:rgba(255,167,38,.14);color:#FFA726;border:1px solid rgba(255,167,38,.35);}
+  .v-low{background:var(--coral-dim);color:var(--coral);border:1px solid rgba(255,122,110,.35);}
+
+  .res-grid{display:grid;grid-template-columns:340px 1fr;gap:24px;padding:30px 0 40px;}
+  .score-donut-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:30px;display:flex;flex-direction:column;align-items:center;text-align:center;}
+  .donut{width:190px;height:190px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:18px;}
+  .donut::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--panel);}
+  .donut-inner{position:relative;z-index:1;}
+  .donut-inner .score-num{font-family:'JetBrains Mono',monospace;font-size:38px;font-weight:700;}
+  .donut-inner .score-lbl{font-size:11px;color:var(--text-dim);margin-top:4px;letter-spacing:.04em;}
+  .score-donut-wrap h4{font-family:'Space Grotesk';margin:0 0 6px;font-size:16px;}
+  .score-donut-wrap p{color:var(--text-dim);font-size:13px;margin:0;line-height:1.5;}
+
+  .components{display:flex;flex-direction:column;gap:16px;}
+  .comp-row{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;}
+  .comp-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .comp-top .name{font-size:14px;font-weight:600;}
+  .comp-top .val{font-family:'JetBrains Mono',monospace;font-size:15px;}
+  .comp-track{height:7px;background:var(--panel-2);border-radius:100px;overflow:hidden;border:1px solid var(--line);}
+  .comp-fill{height:100%;border-radius:100px;}
+  .comp-sub{font-size:12px;color:var(--text-dim);margin-top:9px;}
+
+  .res-lower{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding-bottom:26px;}
+  .skills-panel h4{font-family:'Space Grotesk';font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:8px;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:12px;padding:6px 12px;border-radius:100px;border:1px solid;}
+  .chip.matched{background:var(--teal-dim);color:var(--teal);border-color:rgba(63,214,180,.3);}
+  .chip.missing{background:var(--coral-dim);color:var(--coral);border-color:rgba(255,122,110,.3);}
+  .empty-note{color:var(--text-dim);font-size:13px;line-height:1.5;}
+
+  .exp-panel{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+  .exp-item .exp-lbl{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:.05em;margin-bottom:6px;}
+  .exp-item .exp-val{font-size:19px;font-family:'Space Grotesk';font-weight:600;}
+  .exp-arrow{color:var(--text-dim);font-size:20px;}
+
+  .res-footer{display:flex;justify-content:center;padding:14px 0 90px;}
+
+  footer.foot{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:var(--text-dim);font-size:12.5px;}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;padding:48px 0 30px;}
+    h1.headline{font-size:36px;}
+    .scan-wrap{height:260px;order:-1;}
+    .how-steps{grid-template-columns:1fr;}
+    .eval-grid{grid-template-columns:1fr;}
+    .res-grid{grid-template-columns:1fr;}
+    .res-lower{grid-template-columns:1fr;}
+    .nav-links .link-text{display:none;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .scan-beam, .spinner{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand" onclick="goTo('landing')">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12L10 18L20 6" stroke="#0B0F1A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      ResumeMatch AI
+    </div>
+    <div class="nav-links">
+      <button class="link" onclick="goTo('landing')">Home</button>
+      <button class="btn btn-primary btn-sm" onclick="goTo('evaluate')">Analyze Resume</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+
+  <!-- ============ LANDING ============ -->
+  <section id="page-landing" class="page active">
+    <div class="hero">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>ONE RESUME · ONE JOB DESCRIPTION · ONE CLEAR ANSWER</div>
+        <h1 class="headline">Know your fit,<br>before you <span class="accent">apply</span>.</h1>
+        <p class="sub">Upload your resume, paste a job description, and instantly discover how well your profile matches the role — with a full breakdown of skills, experience, and semantic relevance.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="goTo('evaluate')">Analyze My Resume →</button>
+          <span class="hint">No sign‑up · Takes under 10 seconds</span>
+        </div>
+      </div>
+      <div class="scan-wrap">
+        <div class="doc doc-resume">
+          <div class="doc-label">RESUME.PDF</div>
+          <div class="doc-line" style="width:80%"></div>
+          <div class="doc-line" style="width:60%"></div>
+          <div class="doc-line" style="width:70%"></div>
+          <div class="doc-line short"></div>
+          <div class="doc-line" style="width:55%"></div>
+        </div>
+        <div class="doc doc-jd">
+          <div class="doc-label">JOB_DESCRIPTION</div>
+          <div class="doc-line" style="width:75%"></div>
+          <div class="doc-line" style="width:50%"></div>
+          <div class="doc-line" style="width:65%"></div>
+          <div class="doc-line" style="width:80%"></div>
+          <div class="doc-line short"></div>
+        </div>
+        <div class="scan-beam"></div>
+        <div class="match-badge"><span class="num" id="heroCounter">87%</span><span class="lbl">SEMANTIC<br>ALIGNMENT</span></div>
+      </div>
+    </div>
+
+    <div class="how">
+      <div class="how-title">HOW IT WORKS</div>
+      <div class="how-steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Upload your resume</h3>
+          <p>Drop in a text-based PDF resume. We extract your skills, experience, and projects automatically.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>Paste the job description</h3>
+          <p>Add the role you're targeting. The more detail, the sharper the evaluation.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Get your match analysis</h3>
+          <p>See your overall score, matched and missing skills, experience alignment, and a plain-language verdict.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EVALUATE ============ -->
+  <section id="page-evaluate" class="page">
+    <div class="eval-header">
+      <h2>Resume Evaluation</h2>
+      <p>Provide your resume and a target job description to run the analysis.</p>
+    </div>
+    <div class="eval-grid">
+      <div class="panel">
+        <div class="panel-label"><span>01 · RESUME</span><span>PDF ONLY</span></div>
+        <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M12 4L7 9M12 4l5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+          <div class="dz-title">Choose PDF Resume</div>
+          <div class="dz-sub">or drag and drop · max 5 MB</div>
+        </div>
+        <input type="file" id="fileInput" accept="application/pdf" style="display:none" onchange="handleFile(this.files[0])">
+        <div id="fileChipHolder"></div>
+        <div id="fileErr"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label"><span>02 · JOB DESCRIPTION</span><span id="charCountTop">0 CHARS</span></div>
+        <textarea id="jdInput" placeholder="Paste the complete job description here...&#10;&#10;e.g. We are looking for an AI/ML Developer with experience in Python, TensorFlow, NLP, machine learning, SQL, and Git..." oninput="onJdInput()"></textarea>
+        <div id="jdErr"></div>
+      </div>
+
+      <div class="eval-cta">
+        <button class="btn btn-primary" id="evalBtn" onclick="runEvaluation()" disabled style="padding:14px 32px;font-size:15px;">Evaluate Resume</button>
+        <span class="hint" id="evalHint">Upload a resume and enter a job description to continue.</span>
+        <div id="apiErr" style="width:100%;max-width:520px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROCESSING ============ -->
+  <section id="page-processing" class="page">
+    <div class="processing">
+      <div class="spinner"></div>
+      <div id="proc-message">Reading your resume...</div>
+      <div class="proc-note">Please don't close this page — this usually takes a few seconds.</div>
+      <div class="proc-bar"><div class="proc-bar-fill" id="procFill"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="page-results" class="page">
+    <div class="res-header">
+      <h2>Your Match Report</h2>
+      <span class="verdict-tag" id="verdictTag">GOOD MATCH</span>
+    </div>
+
+    <div class="res-grid">
+      <div class="score-donut-wrap">
+        <div class="donut" id="donutRing">
+          <div class="donut-inner">
+            <div class="score-num" id="finalScoreNum">--</div>
+            <div class="score-lbl">FINAL MATCH SCORE</div>
+          </div>
+        </div>
+        <h4 id="verdictHeadline">Good Match</h4>
+        <p id="verdictSub">Your profile aligns well with most of this role's core requirements.</p>
+      </div>
+
+      <div class="components">
+        <div class="comp-row">
+          <div class="comp-top"><span class="name">Semantic Similarity</span><span class="val mono" id="semVal">--%</span></div>
+          <div class="comp-track"><div class="comp-fill" id="semFill" style="background:var(--teal)"></div></div>
+          <div class="comp-sub">How closely your overall resume content relates to the job description, measured with all‑MiniLM‑L6‑v2 embeddings.</div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-top"><span class="name">Skill Match</span><span class="val mono" id="skillVal">--%</span></div>
+          <div class="comp-track"><div class="comp-fill" id="skillFill" style="background:var(--amber)"></div></div>
+          <div class="comp-sub" id="skillSub">Share of required skills found in your resume.</div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-top"><span class="name">Experience Match</span><span class="val mono" id="expVal">--%</span></div>
+          <div class="comp-track"><div class="comp-fill" id="expFill" style="background:#FFA726"></div></div>
+          <div class="comp-sub" id="expSub">Comparison of your experience against the role's requirement.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="res-lower">
+      <div class="panel skills-panel">
+        <h4 style="color:var(--teal)">✓ Matched Skills</h4>
+        <div class="chip-row" id="matchedSkillsRow"></div>
+      </div>
+      <div class="panel skills-panel">
+        <h4 style="color:var(--coral)">✕ Missing Skills</h4>
+        <div class="chip-row" id="missingSkillsRow"></div>
+      </div>
+
+      <div class="exp-panel">
+        <div class="exp-item"><div class="exp-lbl">YOUR EXPERIENCE</div><div class="exp-val" id="candExpVal">--</div></div>
+        <div class="exp-arrow">→</div>
+        <div class="exp-item"><div class="exp-lbl">REQUIRED EXPERIENCE</div><div class="exp-val" id="reqExpVal">--</div></div>
+      </div>
+    </div>
+
+    <div class="res-footer">
+      <button class="btn btn-ghost" onclick="resetAndGoEvaluate()">↺ Evaluate Another Resume</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">ResumeMatch AI · Version 1 · Explainable matching insights, not hiring decisions.</footer>
+
+<script>
+  // ---------- nav ----------
+  function goTo(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+id).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // hero counter animation
+  (function(){
+    let v = 0; const target = 87;
+    const el = document.getElementById('heroCounter');
+    setInterval(()=>{
+      v = v===target ? 0 : target;
+      el.textContent = v + '%';
+    }, 2600);
+  })();
+
+  // ---------- evaluate page state ----------
+  let selectedFile = null;
+
+  const dz = document.getElementById('dropzone');
+  ['dragover','dragenter'].forEach(evt=>dz.addEventListener(evt,e=>{e.preventDefault();dz.classList.add('drag');}));
+  ['dragleave','drop'].forEach(evt=>dz.addEventListener(evt,e=>{e.preventDefault();dz.classList.remove('drag');}));
+  dz.addEventListener('drop', e=>{ if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+  function handleFile(file){
+    const errHolder = document.getElementById('fileErr');
+    errHolder.innerHTML = '';
+    if(!file) return;
+    const isPdf = file.type === 'application/pdf'
+      || (file.name && file.name.toLowerCase().endsWith('.pdf'));
+    if(!isPdf){
+      errHolder.innerHTML = `<div class="err-msg">⚠ Unsupported file format. Please upload your resume as a PDF file.</div>`;
+      selectedFile = null; renderFileChip(); updateEvalButton(); return;
+    }
+    if(file.size > 5*1024*1024){
+      errHolder.innerHTML = `<div class="err-msg">⚠ This file is too large. Please upload a PDF within the 5 MB limit.</div>`;
+      selectedFile = null; renderFileChip(); updateEvalButton(); return;
+    }
+    selectedFile = file;
+    renderFileChip();
+    updateEvalButton();
+  }
+
+  function renderFileChip(){
+    const holder = document.getElementById('fileChipHolder');
+    if(!selectedFile){ holder.innerHTML=''; return; }
+    holder.innerHTML = `
+      <div class="file-chip" style="margin-top:14px;">
+        <span class="fname">✓ ${selectedFile.name}</span>
+        <button onclick="removeFile(event)">Remove</button>
+      </div>`;
+  }
+  function removeFile(e){
+    e.stopPropagation();
+    selectedFile = null;
+    document.getElementById('fileInput').value = '';
+    renderFileChip();
+    updateEvalButton();
+  }
+
+  function onJdInput(){
+    const val = document.getElementById('jdInput').value;
+    document.getElementById('charCountTop').textContent = val.length + ' CHARS';
+    document.getElementById('jdErr').innerHTML = '';
+    updateEvalButton();
+  }
+
+  function updateEvalButton(){
+    const jd = document.getElementById('jdInput').value.trim();
+    const btn = document.getElementById('evalBtn');
+    const hint = document.getElementById('evalHint');
+    const ready = selectedFile && jd.length > 0;
+    btn.disabled = !ready;
+    hint.textContent = ready ? 'Ready to evaluate.' : 'Upload a resume and enter a job description to continue.';
+  }
+
+  // Call the API on the same origin the UI was loaded from.
+  // This makes the app work whether you open app.html directly or via the backend server.
+  const API_BASE = '';
+
+
+  async function runEvaluation() {
+    const jd = document.getElementById('jdInput').value.trim();
+
+    if (!selectedFile) {
+        document.getElementById('fileErr').innerHTML =
+            `<div class="err-msg">⚠ Please upload your PDF resume before starting the evaluation.</div>`;
+        return;
+    }
+
+    if (!jd) {
+        document.getElementById('jdErr').innerHTML =
+            `<div class="err-msg">⚠ Please enter a job description before starting the evaluation.</div>`;
+        return;
+    }
+
+    goTo('processing');
+    startProcessingAnimation();
+    document.getElementById('apiErr').innerHTML = '';
+
+    const formData = new FormData();
+    formData.append('resume', selectedFile, selectedFile.name || 'resume.pdf');
+    formData.append('job_description', jd);
+
+    try {
+        const response = await fetch(`${API_BASE}/api/evaluate`, {
+            method: 'POST',
+            body: formData
+        });
+
+        let data;
+        const contentType = response.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+            data = await response.json();
+        } else {
+            const text = await response.text();
+            throw new Error(
+                text || `Server returned ${response.status}. Is the backend running?`
+            );
+        }
+
+        if (!response.ok) {
+            const detail = typeof data.detail === 'string'
+                ? data.detail
+                : Array.isArray(data.detail)
+                    ? data.detail.map(item => item.msg || item).join('; ')
+                    : 'Resume evaluation failed.';
+            throw new Error(detail);
+        }
+
+        clearInterval(window.processingInterval);
+        document.getElementById('procFill').style.width = '100%';
+        document.getElementById('proc-message').textContent = 'Analysis complete.';
+
+        renderApiResults(data);
+        goTo('results');
+
+    } catch (error) {
+        console.error('Evaluation error:', error);
+
+        clearInterval(window.processingInterval);
+
+        goTo('evaluate');
+
+        let message = error.message || 'Unable to evaluate the resume. Please try again.';
+        if (error.name === 'TypeError' && /fetch|network/i.test(message)) {
+            message = 'Cannot reach the backend. Start it with: uvicorn app.main:app --reload — then open http://127.0.0.1:8000/';
+        }
+
+        document.getElementById('apiErr').innerHTML =
+            `<div class="err-msg" style="margin-top:14px;">⚠ ${message}</div>`;
+    }
+  }
+
+  // ---------- processing sequence ----------
+  const PROC_MESSAGES = [
+    "Reading your resume...",
+    "Extracting professional information...",
+    "Comparing your skills...",
+    "Analyzing semantic relevance...",
+    "Evaluating professional experience...",
+    "Calculating your final match score..."
+  ];
+function startProcessingAnimation() {
+    const msgEl = document.getElementById('proc-message');
+    const fill = document.getElementById('procFill');
+
+    let i = 0;
+
+    fill.style.width = '10%';
+    msgEl.textContent = PROC_MESSAGES[0];
+
+    window.processingInterval = setInterval(() => {
+        i = (i + 1) % PROC_MESSAGES.length;
+
+        msgEl.textContent = PROC_MESSAGES[i];
+
+        const progress = Math.min(
+            90,
+            ((i + 1) / PROC_MESSAGES.length) * 100
+        );
+
+        fill.style.width = progress + '%';
+
+    }, 700);
+}
+
+  function colorFor(score){
+    if(score>=85) return '#3FD6B4';
+    if(score>=70) return '#F2B705';
+    if(score>=50) return '#FFA726';
+    return '#FF7A6E';
+  }
+
+  function renderApiResults(data) {
+    let verdictClass;
+
+    if (data.final_score >= 80) {
+        verdictClass = 'v-strong';
+    } else if (data.final_score >= 65) {
+        verdictClass = 'v-good';
+    } else if (data.final_score >= 50) {
+        verdictClass = 'v-moderate';
+    } else {
+        verdictClass = 'v-low';
+    }
+
+    const result = {
+        finalScore: data.final_score,
+        semScore: data.semantic_score,
+        skillScore: data.skill_score,
+        expScore: data.experience_score,
+
+        matched: data.matched_skills || [],
+        missing: data.missing_skills || [],
+
+        verdict: data.verdict,
+        verdictClass: verdictClass,
+
+        requiredExpYears: data.required_experience,
+        candidateExpYears: data.candidate_experience
+    };
+
+    renderResults(result);
+}
+
+  function renderResults(r){
+    document.getElementById('verdictTag').textContent = r.verdict.toUpperCase();
+    document.getElementById('verdictTag').className = 'verdict-tag ' + r.verdictClass;
+    document.getElementById('verdictHeadline').textContent = r.verdict;
+    document.getElementById('finalScoreNum').textContent = r.finalScore + '%';
+
+    const subMap = {
+      'Strong Match':"Your profile strongly aligns with what this role requires — you're a great fit to apply.",
+      'Good Match':"Your profile aligns well with most of this role's core requirements.",
+      'Moderate Match':"You meet some core requirements, but a few gaps are worth addressing.",
+      'Low Match':"Your profile currently aligns with only a small part of this role's requirements."
+    };
+    document.getElementById('verdictSub').textContent = subMap[r.verdict];
+
+    const c = colorFor(r.finalScore);
+    document.getElementById('donutRing').style.background =
+      `conic-gradient(${c} ${r.finalScore*3.6}deg, var(--panel-2) 0deg)`;
+setComp('sem', r.semScore);
+setComp('skill', r.skillScore);
+
+if (r.expScore === null || r.expScore === undefined) {
+    document.getElementById('expVal').textContent = 'N/A';
+    document.getElementById('expFill').style.width = '0%';
+} else {
+    setComp('exp', r.expScore);
+}
+
+    document.getElementById('skillSub').textContent = r.matched.length + ' of ' + (r.matched.length+r.missing.length) + ' identified required skills found in your resume.';
+    document.getElementById('expSub').textContent = r.requiredExpYears===null
+      ? 'No specific experience requirement was found in the job description.'
+      : `Compared against a ${r.requiredExpYears}+ year requirement.`;
+
+    const mHolder = document.getElementById('matchedSkillsRow');
+    const missHolder = document.getElementById('missingSkillsRow');
+    mHolder.innerHTML = r.matched.length
+      ? r.matched.map(s=>`<span class="chip matched">${cap(s)}</span>`).join('')
+      : `<div class="empty-note">No matching skills were identified between your resume and this job description.</div>`;
+    missHolder.innerHTML = r.missing.length
+      ? r.missing.map(s=>`<span class="chip missing">${cap(s)}</span>`).join('')
+      : `<div class="empty-note">Great! No important missing skills were identified for this job description.</div>`;
+
+    document.getElementById('candExpVal').textContent = (r.candidateExpYears === null || r.candidateExpYears === undefined)
+      ? 'Not specified'
+      : r.candidateExpYears + ' years';
+    document.getElementById('reqExpVal').textContent = r.requiredExpYears===null ? 'Not specified' : r.requiredExpYears + '+ years';
+  }
+
+  function setComp(prefix, score){
+    document.getElementById(prefix+'Val').textContent = score + '%';
+    document.getElementById(prefix+'Fill').style.width = score + '%';
+  }
+  function cap(s){ return s.replace(/\b\w/g, c=>c.toUpperCase()); }
+
+  function resetAndGoEvaluate(){
+    selectedFile = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('jdInput').value = '';
+    document.getElementById('charCountTop').textContent = '0 CHARS';
+    document.getElementById('fileErr').innerHTML = '';
+    document.getElementById('jdErr').innerHTML = '';
+    renderFileChip();
+    updateEvalButton();
+    goTo('evaluate');
+  }
+</script>
+</body>
+</html>
