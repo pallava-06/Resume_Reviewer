@@ -40,10 +40,10 @@ def _is_pdf_upload(resume: UploadFile) -> bool:
 @app.get("/")
 def root():
     """Serve the web UI when opened through the backend."""
-    app_html = FRONTEND_DIR / "app.html"
-    if app_html.is_file():
-        return FileResponse(app_html, media_type="text/html")
-    return {"message": "ResumeMatch AI API is running. Place app.html in frontend/."}
+    index_html = FRONTEND_DIR / "index.html"
+    if index_html.is_file():
+        return FileResponse(index_html, media_type="text/html")
+    return {"message": "ResumeMatch AI API is running. Place index.html in frontend/."}
 
 
 @app.get("/api/health")
