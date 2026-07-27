@@ -14,7 +14,7 @@ app = FastAPI(title="ResumeMatch AI API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://resume-reviewer-azure-eight.vercel.app/"],
+    allow_origins=["https://resume-reviewer-azure-eight.vercel.app"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
